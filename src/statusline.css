@@ -1,0 +1,240 @@
+
+/* ===== Statusline strip (from ~/.claude/statusline.sh) =====
+   Moves the branch button, Usage limits and Context window rows from the
+   thread details card to a one-line strip under the composer, styled like
+   the terminal status line. Needs the thread details panel open (inline). */
+.dark {
+  --sl-grey: #7f7f7f;
+  --sl-green: #00cd00;
+  --sl-bgreen: #00ff00;
+  --sl-yellow: #cdcd00;
+  --sl-red: #cd0000;
+  --sl-block: #00afff;
+}
+.dark [data-slot="composer-host"] {
+  anchor-name: --sl-composer;
+}
+/* The details panel shares z-index 20 with the composer layer, which is later in the page and would cover the strip. */
+.dark aside:has([data-thread-details-card]) {
+  z-index: 30 !important;
+}
+/* A little room under the composer for the strip. */
+.dark [data-slot="composer-host"] {
+  margin-bottom: 6px !important;
+}
+/* The card's paint containment and blur would trap fixed children inside it. */
+/* ...and so would the fade mask on its scroller. */
+.dark [data-thread-details-card] :has(section[aria-label="Usage limits"], section[aria-label="Context window"]) {
+  mask: none !important;
+  -webkit-mask: none !important;
+}
+.dark [data-thread-details-card] {
+  contain: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.dark [data-thread-details-card] [aria-label^="Branch: "],
+.dark [data-thread-details-card] section[aria-label="Usage limits"],
+.dark [data-thread-details-card] section[aria-label="Context window"] {
+  position: fixed !important;
+  position-anchor: --sl-composer;
+  top: calc(anchor(bottom) + 4px);
+  z-index: 40;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  height: 16px;
+  white-space: nowrap;
+  --sl: var(--sl-green);
+  text-shadow: none !important;
+}
+/* New thread: the permissions button sits under the composer, so drop below it. */
+.dark body:has([aria-label^="Permissions: "]:not([data-slot="composer-host"] *)) :is([aria-label^="Branch: "], section[aria-label="Usage limits"], section[aria-label="Context window"]) {
+  top: calc(anchor(bottom) + 42px);
+  background: #000000 !important;
+}
+
+/* --- line start: ▌ + branch (green, like "on <branch>") --- */
+.dark [data-thread-details-card] [aria-label^="Branch: "] {
+  anchor-name: --sl-branch;
+  left: calc(anchor(left) + 8px);
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0;
+  width: auto !important;
+  max-width: calc(anchor-size(--sl-composer width) - 68ch);
+  min-height: 0 !important;
+  color: var(--sl-green) !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.dark [data-thread-details-card] [aria-label^="Branch: "] * {
+  color: var(--sl-green) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 16px !important;
+}
+.dark [data-thread-details-card] [aria-label^="Branch: "] svg {
+  display: none !important;
+}
+.dark [data-thread-details-card] [aria-label^="Branch: "] [data-slot="select-label"] {
+  padding: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+}
+.dark [data-thread-details-card] [aria-label^="Branch: "] [data-slot="select-icon"] {
+  display: none !important;
+}
+/* Leave room for ctx and the usage rows; a 5h row needs more. */
+.dark body:has([data-thread-details-card] :is([aria-label^="Session: "], [aria-label^="5-hour: "])) [data-thread-details-card] [aria-label^="Branch: "] {
+  max-width: calc(anchor-size(--sl-composer width) - 94ch);
+}
+.dark [data-thread-details-card] [aria-label^="Branch: "]::before {
+  content: "▌ ";
+  color: var(--sl-block);
+  font-weight: 400;
+  white-space: pre;
+}
+.dark [data-thread-details-card] [aria-label^="Branch: "]:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: underline;
+}
+
+/* --- usage rows: right-aligned on the composer's right edge --- */
+.dark [data-thread-details-card] section[aria-label="Usage limits"] {
+  anchor-name: --sl-usage;
+  right: calc(anchor(right) + 8px);
+}
+/* --- ctx: just left of the usage rows, as in the status line --- */
+.dark [data-thread-details-card] section[aria-label="Context window"] {
+  right: calc(anchor(--sl-usage left) + 2ch);
+}
+
+.dark [data-thread-details-card] :is(section[aria-label="Usage limits"], section[aria-label="Context window"]) > div:first-child {
+  display: none !important;
+}
+.dark [data-thread-details-card] :is(section[aria-label="Usage limits"], section[aria-label="Context window"]) > div:last-child {
+  display: flex !important;
+  gap: 2ch;
+  font-size: 12px !important;
+}
+.dark [data-thread-details-card] :is(section[aria-label="Usage limits"], section[aria-label="Context window"]) > div:last-child > * {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 1ch;
+  height: 16px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* labels: grey, renamed to the status line's short forms */
+.dark [data-thread-details-card] :is(section[aria-label="Usage limits"], section[aria-label="Context window"]) > div:last-child > * > span:first-child {
+  max-width: none !important;
+  overflow: visible !important;
+  color: var(--sl-grey) !important;
+}
+.dark [data-thread-details-card] :is([aria-label^="Weekly: "], [aria-label^="Session: "], [aria-label^="5-hour: "], [aria-label^="Weekly · Fable: "], [aria-label^="Context: "]) > span:first-child {
+  font-size: 0 !important;
+}
+.dark [data-thread-details-card] :is([aria-label^="Weekly: "], [aria-label^="Session: "], [aria-label^="5-hour: "], [aria-label^="Weekly · Fable: "], [aria-label^="Context: "]) > span:first-child::before {
+  font-size: 12px;
+}
+.dark [data-thread-details-card] [aria-label^="Weekly: "] > span:first-child::before { content: "7d"; }
+.dark [data-thread-details-card] [aria-label^="Session: "] > span:first-child::before,
+.dark [data-thread-details-card] [aria-label^="5-hour: "] > span:first-child::before { content: "5h"; }
+.dark [data-thread-details-card] [aria-label^="Weekly · Fable: "] > span:first-child::before { content: "fable"; }
+.dark [data-thread-details-card] [aria-label^="Context: "] > span:first-child::before { content: "ctx"; }
+
+/* usage bar: 10 cells, ▓ used from the left, ░ for what is left.
+   T3's fill is "left", so the track is mirrored and the fill paints ░ over ▓. */
+.dark [data-thread-details-card] section[aria-label="Usage limits"] > div:last-child > * > span:nth-child(2) {
+  position: relative !important;
+  display: block !important;
+  width: 10ch !important;
+  height: 16px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  transform: scaleX(-1);
+}
+.dark [data-thread-details-card] section[aria-label="Usage limits"] > div:last-child > * > span:nth-child(2)::before {
+  content: "▓▓▓▓▓▓▓▓▓▓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10ch;
+  color: var(--sl);
+}
+.dark [data-thread-details-card] section[aria-label="Usage limits"] > div:last-child > * > span:nth-child(2) > span:not([aria-hidden]) {
+  top: 0 !important;
+  bottom: 0 !important;
+  height: 16px !important;
+  border-radius: 0 !important;
+  background: #000000 !important;
+  overflow: hidden !important;
+}
+.dark [data-thread-details-card] section[aria-label="Usage limits"] > div:last-child > * > span:nth-child(2) > span:not([aria-hidden])::before {
+  content: "░░░░░░░░░░";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10ch;
+  color: var(--sl);
+}
+/* pace marker: where usage would be if spread evenly over the window */
+.dark [data-thread-details-card] section[aria-label="Usage limits"] > div:last-child > * > span:nth-child(2) > span[aria-hidden] {
+  top: 1px !important;
+  height: 14px !important;
+  width: 1px !important;
+  background: var(--sl-grey) !important;
+  z-index: 1;
+}
+/* context: the status line shows numbers only, no bar */
+.dark [data-thread-details-card] section[aria-label="Context window"] > div:last-child > * > span:nth-child(2) {
+  display: none !important;
+}
+/* values */
+.dark [data-thread-details-card] :is(section[aria-label="Usage limits"], section[aria-label="Context window"]) > div:last-child > * > span:last-child {
+  color: var(--sl) !important;
+  font-weight: 400 !important;
+}
+.dark [data-thread-details-card] section[aria-label="Usage limits"] > div:last-child > * > span:last-child::after {
+  content: " left";
+  color: var(--sl-grey);
+}
+
+/* thresholds, as pct_color(): green < 70% used, yellow 70-89, red 90+ */
+/*@@THRESHOLDS@@*/
+
+/* Solid black bar behind the whole strip, so chat text scrolling under the
+   composer doesn't show through. It hangs off the usage rows, which sit one
+   layer below the branch and ctx so the bar never covers those. */
+.dark [data-thread-details-card] section[aria-label="Usage limits"] {
+  z-index: 39;
+}
+.dark [data-thread-details-card] section[aria-label="Usage limits"]::before {
+  content: "";
+  position: fixed;
+  position-anchor: --sl-composer;
+  left: anchor(left);
+  right: anchor(right);
+  top: anchor(bottom);
+  bottom: 0;
+  z-index: -1;
+  background: #000000;
+  pointer-events: none;
+}
+/* New thread: only behind the strip, clear of the permissions button. */
+.dark body:has([aria-label^="Permissions: "]:not([data-slot="composer-host"] *)) [data-thread-details-card] section[aria-label="Usage limits"]::before {
+  top: calc(anchor(bottom) + 40px);
+  bottom: auto;
+  height: 20px;
+}
