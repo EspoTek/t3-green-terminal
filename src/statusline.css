@@ -238,3 +238,39 @@
   bottom: auto;
   height: 20px;
 }
+
+/* When T3 can't read a provider's limits it shows one "Limits: Unavailable"
+   row. Show that as grey text, with no bar, so it doesn't look like usage. */
+.dark [data-thread-details-card] section[aria-label="Usage limits"] [aria-label$=": Unavailable"] > span:nth-child(2) {
+  display: none !important;
+}
+.dark [data-thread-details-card] section[aria-label="Usage limits"] [aria-label$=": Unavailable"] > span:last-child {
+  color: var(--sl-grey) !important;
+}
+.dark [data-thread-details-card] section[aria-label="Usage limits"] [aria-label$=": Unavailable"] > span:last-child::after {
+  content: none;
+}
+
+/* Providers that report no limits (OpenCode, for one) have no usage rows.
+   Then ctx sits at the right edge itself and carries the black bar. */
+.dark body:not(:has([data-thread-details-card] section[aria-label="Usage limits"] > div:last-child:not(:empty))) [data-thread-details-card] section[aria-label="Context window"] {
+  right: calc(anchor(--sl-composer right) + 8px);
+  z-index: 39;
+}
+.dark body:not(:has([data-thread-details-card] section[aria-label="Usage limits"] > div:last-child:not(:empty))) [data-thread-details-card] section[aria-label="Context window"]::before {
+  content: "";
+  position: fixed;
+  position-anchor: --sl-composer;
+  left: anchor(left);
+  right: anchor(right);
+  top: anchor(bottom);
+  bottom: 0;
+  z-index: -1;
+  background: #000000;
+  pointer-events: none;
+}
+.dark body:has([aria-label^="Permissions: "]:not([data-slot="composer-host"] *)):not(:has([data-thread-details-card] section[aria-label="Usage limits"] > div:last-child:not(:empty))) [data-thread-details-card] section[aria-label="Context window"]::before {
+  top: calc(anchor(bottom) + 40px);
+  bottom: auto;
+  height: 20px;
+}
